@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>نقشه موزه</title>
+  <link href="./output.css" rel="stylesheet">
+</head>
+
+<body class="bg-parchment min-h-screen flex flex-col">
+
+  <!-- فرم شروع بازی – بالای صفحه، همیشه قابل دیدن -->
+  <div class="p-4 bg-base-100 shadow-md z-50">
+    <div class="max-w-md mx-auto">
+      <h2 class="card-title text-center mb-4">شروع بازی موزه</h2>
+      
+      <input 
+        id="qr-input" 
+        type="text" 
+        placeholder="کد QR را وارد کنید (برای تست)" 
+        class="input input-bordered w-full mb-3" 
+      />
+      
+      <button id="start-btn" class="btn btn-primary w-full">
+        شروع بازی
+      </button>
+
+      <div id="result" class="mt-3 text-center text-error min-h-[1.5rem]"></div>
+      
+      <div id="success" class="mt-4 text-center text-success hidden">
+        بازی شروع شد!  
+        session ID: <span id="session-id" class="font-bold break-all"></span>
+        <br>
+        <small id="success-detail" class="text-base-content opacity-70"></small>
+      </div>
+    </div>
+  </div>
+
+  <!-- ظرف نقشه – بقیه صفحه را پر می‌کند -->
+  <div class="flex-1 relative overflow-hidden flex items-center justify-center">
+    <div class="relative w-[95dvw] h-[85dvh] overflow-hidden rounded-lg border-4 border-oldgold/50 shadow-xl">
+      <!-- نقشه -->
+      <img
+        id="map-image"
+        src="imgs/plan.png"
+        alt="نقشه"
+        class="w-full h-full object-contain"
+      />
+
+      <!-- HUD بالا کوچک -->
+      <div class="absolute top-2 right-2 z-30 flex gap-2 text-xs font-bold pointer-events-none">
+        <div class="bg-oldgold/80 px-2 py-1 rounded-full text-darkbrown shadow">
+          🔑 ×۲
+        </div>
+        <div id="arrows-hud" class="bg-oldgold/80 px-2 py-1 rounded-full text-darkbrown shadow">
+          ➡️ × 0
+        </div>
+      </div>
+
+      <!-- پیکان‌ها – داخل ظرف نقشه -->
+      <div class="absolute inset-0 z-20 pointer-events-none">
+        <img
+          src="imgs/arrow.png"
+          class="arrow absolute w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 animate-bounce"
+          alt="فلش ۱"
+        />
+        <img
+          src="imgs/arrow.png"
+          class="arrow absolute w-9 h-9 sm:w-10 sm:h-10 md:w-12 md:h-12 animate-pulse rotate-45"
+          alt="فلش ۲"
+        />
+        <!-- اگر پیکان‌های بیشتری داری، اینجا اضافه کن -->
+      </div>
+    </div>
+  </div>
+
+<script>
+// لود اولیه متغیرها از localStorage
+let currentArrowsCollected = 0;
+let lastCollectedArrowId = 0;
+let currentGallery = 0;
+
+document.addEventListener('DOMContentLoaded', () => {
+  const savedProgress = JSON.parse(localStorage.getItem('progress') || '{}');
+
+  currentArrowsCollected = savedProgress.collected_arrows || 0;
+  lastCollectedArrowId = savedProgress.last_collected_arrow_id || 0;
+  currentGallery = savedProgress.current_gallery || 0;
+
+  updateHUD();
+  renderArrows();
+
+  // اگر سشن نبود، برگرد به شروع
+  if (!localStorage.getItem('session_id')) {
+    window.location.href = 'index.html';
+  }
+});
+
+
+// تنظیم موقعیت پیکان‌ها
+function adjustArrows() {
+  const img = document.getElementById('map-image');
+  if (!img) return;
+
+  const rect = img.getBoundingClientRect();
+  const naturalWidth = img.naturalWidth;
+  const naturalHeight = img.naturalHeight;
+
+  if (naturalWidth < 10 || naturalHeight < 10) return;
+
+  const scaleX = rect.width / naturalWidth;
+  const scaleY = rect.height / naturalHeight;
+
+  const arrows = document.querySelectorAll('.arrow');
+
+  const positions = [
+    { el: arrows[0], x: 1100, y: 3300, id: 1 },
+    { el: arrows[1], x: 850, y: 3400, id: 2 }
+  ];
+
+  positions.forEach(p => {
+    if (!p.el) return;
+    p.el.style.left = (p.x * scaleX) + 'px';
+    p.el.style.top = (p.y * scaleY) + 'px';
+    p.el.style.right = 'auto';
+    p.el.style.bottom = 'auto';
+    p.el.style.transform = 'none';
+    p.el.dataset.id = p.id;
+    p.el.style.cursor = 'pointer';
+    p.el.style.pointerEvents = 'auto';
+  });
+}
+
+// بروزرسانی HUD – با id ساده
+function updateHUD() {
+  const arrowsCount = document.getElementById('arrows-hud');
+  if (arrowsCount) {
+    arrowsCount.innerHTML = `➡️ ×${currentArrowsCollected}`;
+  }
+}
+
+// نمایش/مخفی کردن پیکان‌ها
+function renderArrows() {
+  const arrows = document.querySelectorAll('.arrow');
+
+  arrows.forEach(arrow => {
+    const id = parseInt(arrow.dataset.id || 0);
+
+    if (id > lastCollectedArrowId) {
+      arrow.style.display = 'block';
+      arrow.style.opacity = '1';
+      arrow.style.pointerEvents = 'auto';
+    } else {
+      arrow.style.display = 'none';
+      arrow.style.pointerEvents = 'none';
+    }
+  });
+}
+
+// کلیک روی پیکان
+document.addEventListener('click', async (e) => {
+  if (e.target.classList.contains('arrow')) {
+    const arrow = e.target;
+    const id = parseInt(arrow.dataset.id);
+
+    // فقط اگر پیکان بعدی باشه (ترتیب رعایت شده)
+    if (id === lastCollectedArrowId + 1 && arrow.style.display !== 'none') {
+      arrow.style.display = 'none';
+      currentArrowsCollected++;
+      lastCollectedArrowId = id;
+
+      updateHUD();
+
+      const newProgress = {
+        current_gallery: currentArrowsCollected >= 2 ? 1 : 0,
+        collected_arrows: currentArrowsCollected,
+        collected_keys: 0,
+        last_collected_arrow_id: lastCollectedArrowId,
+        last_updated: new Date().toISOString()
+      };
+
+      // ذخیره محلی
+      localStorage.setItem('progress', JSON.stringify(newProgress));
+
+      // ارسال به بک‌اند (آفلاین هم کار می‌کنه، بعداً sync می‌شه)
+      const sessionId = localStorage.getItem('session_id');
+      if (sessionId) {
+        try {
+          await fetch(`http://127.0.0.1:8000/session/${sessionId}/progress`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(newProgress)
+          });
+          console.log('پیشرفت ذخیره شد در بک‌اند');
+        } catch (err) {
+          console.log('ارسال آفلاین ذخیره شد، بعداً sync می‌شه');
+        }
+      }
+
+      // چک کن آیا دو پیکان جمع شد؟
+      if (currentArrowsCollected >= 2) {
+        alert('دو پیکان جمع شد! حالا می‌ری به صفحه کارت‌ها');
+        // انتقال به صفحه کارت‌ها
+        window.location.href = 'cards.html';
+      }
+    } else if (id > lastCollectedArrowId + 1) {
+      alert(`ابتدا پیکان ${lastCollectedArrowId + 1} را جمع کن!`);
+    }
+  }
+});
+
+
+// شروع بازی
+document.getElementById('start-btn').addEventListener('click', async () => {
+  const qrCode = document.getElementById('qr-input').value.trim();
+  const resultDiv = document.getElementById('result');
+  const successDiv = document.getElementById('success');
+  const sessionSpan = document.getElementById('session-id');
+
+  resultDiv.textContent = '';
+  successDiv.classList.add('hidden');
+
+  if (!qrCode) {
+    resultDiv.textContent = 'لطفاً کد QR را وارد کنید';
+    return;
+  }
+
+  try {
+    const response = await fetch('http://127.0.0.1:8000/start', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ qr_code: qrCode })
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.detail || 'خطا در ارتباط با سرور');
+    }
+
+    const data = await response.json();
+
+    localStorage.setItem('session_id', data.session_id);
+    localStorage.setItem('game_data', JSON.stringify(data.game_data));
+    localStorage.setItem('progress', JSON.stringify(data.initial_progress));
+
+    successDiv.classList.remove('hidden');
+    sessionSpan.textContent = data.session_id;
+
+    const savedProgress = data.initial_progress;
+    currentArrowsCollected = savedProgress.collected_arrows || 0;
+    currentGallery = savedProgress.current_gallery || 0;
+    lastCollectedArrowId = savedProgress.last_collected_arrow_id || 0; // ← این خط جدید
+
+
+    updateHUD();
+    renderArrows();
+
+    console.log('داده‌های دریافتی:', data);
+
+  } catch (error) {
+    console.error('خطا:', error);
+    resultDiv.textContent = error.message || 'مشکلی پیش آمد';
+  }
+});
+
+// لود اولیه
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('success').classList.add('hidden');
+
+  const savedSession = localStorage.getItem('session_id');
+  if (savedSession) {
+    const savedProgress = JSON.parse(localStorage.getItem('progress') || '{}');
+    currentArrowsCollected = savedProgress.collected_arrows || 0;
+    lastCollectedArrowId = savedProgress.last_collected_arrow_id || 0;
+    currentGallery = savedProgress.current_gallery || 0;
+
+    updateHUD();
+    renderArrows();
+  }
+});
+
+// تنظیم اولیه
+window.addEventListener('load', adjustArrows);
+window.addEventListener('resize', adjustArrows);
+</script>
+</script>
+</body>
+</html>

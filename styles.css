@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+@theme {
+  --color-parchment: oklch(0.96 0.02 80);
+  --color-oldgold: oklch(0.78 0.14 78);
+  --color-darkbrown: oklch(0.32 0.09 30);
+}
+
+@layer base {
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100dvh;
+    overflow: hidden;
+    background-color: var(--color-parchment);
+  }
+}
+
+@layer utilities {
+  /* انیمیشن‌های Tailwind اگر نیاز باشه override یا تقویت شوند */
+
+  /* انیمیشن bounce و pulse رو اگر Tailwind تعریف نکرده، اینجا تعریف می‌کنیم */
+  @keyframes bounce {
+    0%, 100% {
+      transform: translateY(-25%);
+      animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
+    }
+    50% {
+      transform: translateY(0);
+      animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+    }
+  }
+
+  @keyframes pulse {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.08); opacity: 0.85; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+}
+
+/* تنظیمات responsive اضافی اگر لازم شد */
+@media (min-width: 640px) {
+  /* sm و بالاتر */
+}
+
+@media (min-width: 768px) {
+  /* md و بالاتر */
+}

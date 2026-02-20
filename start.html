@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>خوش آمدید - موزه گیمیفیکیشن</title>
+  <link href="./output.css" rel="stylesheet">
+</head>
+
+<body class="bg-parchment min-h-dvh flex flex-col items-center justify-center overflow-hidden antialiased">
+
+  <!-- پس‌زمینه اختیاری (اگر عکس داری) -->
+  <div class="absolute inset-0 opacity-20 pointer-events-none">
+    <img 
+      src="imgs/welcome-bg.png" 
+      alt="پس‌زمینه" 
+      class="w-full h-full object-cover"
+    />
+  </div>
+
+  <!-- محتوای اصلی -->
+  <div class="relative z-10 text-center px-6 max-w-md">
+    <h1 class="text-5xl sm:text-6xl font-bold text-oldgold mb-6 drop-shadow-lg">
+      موزه گیمیفیکیشن
+    </h1>
+    
+    <p class="text-xl sm:text-2xl text-darkbrown mb-10 opacity-90">
+      با کاوش در تاریخ و فرهنگ، معماها را حل کنید و امتیاز جمع کنید!
+    </p>
+
+    <!-- دکمه شروع بازی – به سبک برجسته -->
+    <a 
+      href="index.html"
+      class="inline-block bg-oldgold hover:bg-oldgold/90 text-darkbrown font-bold text-xl sm:text-2xl px-10 py-5 rounded-full shadow-2xl transform hover:scale-105 transition-all duration-300"
+    >
+      شروع بازی →
+    </a>
+
+    <!-- متن کوچک پایین (اختیاری) -->
+    <p class="mt-12 text-sm text-darkbrown/70">
+      ساخته‌شده برای موزه ... | نسخه آزمایشی
+    </p>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>انتخاب ماموریت - موزه گیمیفیکیشن</title>
+  <link href="./output.css" rel="stylesheet">
+</head>
+
+<body class="bg-parchment min-h-dvh overflow-hidden antialiased flex flex-col">
+
+  <!-- HUD بالا (ثابت) -->
+  <div class="fixed top-0 left-0 right-0 z-50 flex items-center justify-end px-3 py-2 bg-parchment/80 backdrop-blur-sm border-b border-oldgold/30 shadow-sm">
+    <div class="flex items-center gap-3">
+      <div class="flex items-center gap-2 bg-oldgold/85 px-3 py-1.5 rounded-full text-darkbrown shadow-sm">
+        <span id="keys-hud" class="text-xl">🔑</span>
+      </div>
+      <div class="flex items-center gap-2 bg-oldgold/85 px-3 py-1.5 rounded-full text-darkbrown shadow-sm">
+        <span id="arrows-hud" class="text-xl">➡️</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- دکمه برگشت - زیر HUD، چپ -->
+  <div class="fixed top-[60px] left-3 z-40">
+    <a href="index.html" class="inline-flex items-center gap-2 bg-brownstone/80 hover:bg-brownstone text-parchment px-4 py-2 rounded-lg shadow-md text-sm font-medium">
+      ← برگشت به نقشه
+    </a>
+  </div>
+
+  <!-- محتوای اصلی – کارت‌ها -->
+  <main class="flex-1 flex flex-col pt-[100px] px-4 pb-4 overflow-hidden">
+    
+    <!-- ظرف کارت‌ها – ارتفاع کامل باقی‌مانده را می‌گیرد -->
+    <div class="flex flex-col gap-4 h-full">
+      
+      <!-- کارت ۱ -->
+      <button onclick="openModal('modal1')" class="flex-1 bg-white/70 backdrop-blur-md border border-oldgold/40 rounded-xl shadow-lg overflow-hidden hover:shadow-2xl transition-all duration-300 flex flex-col">
+        <div class="flex-1 bg-parchment flex items-center justify-center min-h-0">
+          <img src="imgs/card1-image.png" alt="ماموریت ۱" class="w-full h-full object-cover">
+        </div>
+        <div class="p-4 text-center">
+          <h3 class="text-lg font-bold text-darkbrown">ماموریت آغازین</h3>
+        </div>
+      </button>
+
+      <!-- کارت ۲ -->
+      <button onclick="openModal('modal2')" class="flex-1 bg-white/70 backdrop-blur-md border border-oldgold/40 rounded-xl shadow-lg overflow-hidden hover:shadow-2xl transition-all duration-300 flex flex-col">
+        <div class="flex-1 bg-parchment flex items-center justify-center min-h-0">
+          <img src="imgs/card2-image.png" alt="ماموریت ۲" class="w-full h-full object-cover">
+        </div>
+        <div class="p-4 text-center">
+          <h3 class="text-lg font-bold text-darkbrown">گنجینه پنهان</h3>
+        </div>
+      </button>
+
+      <!-- کارت ۳ (قفل شده مثال) -->
+      <button onclick="openModal('modal3')" class="flex-1 bg-white/70 backdrop-blur-md border border-oldgold/40 rounded-xl shadow-lg overflow-hidden hover:shadow-2xl transition-all duration-300 flex flex-col opacity-70 cursor-not-allowed">
+        <div class="flex-1 bg-parchment flex items-center justify-center min-h-0 relative">
+          <img src="imgs/card3-image.png" alt="ماموریت ۳" class="w-full h-full object-cover opacity-50">
+          <span class="absolute text-4xl">🔒</span>
+        </div>
+        <div class="p-4 text-center">
+          <h3 class="text-lg font-bold text-darkbrown">راز نهایی</h3>
+        </div>
+      </button>
+
+    </div>
+  </main>
+
+  <!-- پاپ‌آپ (modal) برای کارت ۱ – عرض ۹۰% -->
+  <div id="modal1" class="fixed inset-0 bg-black/50 flex items-center justify-center hidden z-50">
+    <div class="bg-white w-[90vw] max-w-lg rounded-xl shadow-2xl p-6 relative flex flex-col justify-between h-[80vh] max-h-[80vh]">
+      <!-- دکمه‌های بالا -->
+      <button class="absolute top-4 left-4 text-2xl text-darkbrown hover:text-oldgold">؟</button>
+      <button onclick="closeModal('modal1')" class="absolute top-4 right-4 text-2xl text-darkbrown hover:text-oldgold">×</button>
+
+      <!-- بدنه پاپ‌آپ -->
+      <div class="flex flex-col items-center justify-center h-full gap-4 overflow-y-auto">
+        <h2 class="text-2xl font-bold text-darkbrown">عنوان سوال</h2>
+        <!-- عکس اختیاری – اگر نباشد، فضا اشغال نمی‌کنه -->
+        <img src="imgs/question-image1.png" alt="عکس سوال" class="w-full max-h-40 object-contain" />
+        <p class="text-center text-darkbrown">متن سوال اصلی اینجا قرار می‌گیرد. می‌تواند چند خط باشد.</p>
+        <!-- گزینه‌ها -->
+        <div class="w-full flex flex-col gap-2">
+          <button class="w-full bg-parchment border border-oldgold/50 py-3 rounded-lg text-darkbrown hover:bg-oldgold/20">گزینه ۱</button>
+          <button class="w-full bg-parchment border border-oldgold/50 py-3 rounded-lg text-darkbrown hover:bg-oldgold/20">گزینه ۲</button>
+          <button class="w-full bg-parchment border border-oldgold/50 py-3 rounded-lg text-darkbrown hover:bg-oldgold/20">گزینه ۳</button>
+          <button class="w-full bg-parchment border border-oldgold/50 py-3 rounded-lg text-darkbrown hover:bg-oldgold/20">گزینه ۴</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- پاپ‌آپ برای کارت ۲ (بدون عکس – محتوا وسط قرار می‌گیرد) -->
+  <div id="modal2" class="fixed inset-0 bg-black/50 flex items-center justify-center hidden z-50">
+    <div class="bg-white w-[90vw] max-w-lg rounded-xl shadow-2xl p-6 relative flex flex-col justify-between h-[80vh] max-h-[80vh]">
+      <button class="absolute top-4 left-4 text-2xl text-darkbrown hover:text-oldgold">؟</button>
+      <button onclick="closeModal('modal2')" class="absolute top-4 right-4 text-2xl text-darkbrown hover:text-oldgold">×</button>
+
+      <div class="flex flex-col items-center justify-center h-full gap-4 overflow-y-auto">
+        <h2 class="text-2xl font-bold text-darkbrown">عنوان سوال</h2>
+        <!-- بدون عکس – محتوا اتوماتیک وسط می‌آید -->
+        <p class="text-center text-darkbrown">متن سوال بدون عکس اینجا. محتوا وسط قرار می‌گیرد.</p>
+        <div class="w-full flex flex-col gap-2">
+          <button class="w-full bg-parchment border border-oldgold/50 py-3 rounded-lg text-darkbrown hover:bg-oldgold/20">گزینه ۱</button>
+          <button class="w-full bg-parchment border border-oldgold/50 py-3 rounded-lg text-darkbrown hover:bg-oldgold/20">گزینه ۲</button>
+          <button class="w-full bg-parchment border border-oldgold/50 py-3 rounded-lg text-darkbrown hover:bg-oldgold/20">گزینه ۳</button>
+          <button class="w-full bg-parchment border border-oldgold/50 py-3 rounded-lg text-darkbrown hover:bg-oldgold/20">گزینه ۴</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- پاپ‌آپ برای کارت ۳ (مثال قفل شده – می‌توانی کپی کنی و تغییر بدی) -->
+  <div id="modal3" class="fixed inset-0 bg-black/50 flex items-center justify-center hidden z-50">
+    <div class="bg-white w-[90vw] max-w-lg rounded-xl shadow-2xl p-6 relative flex flex-col justify-between h-[80vh] max-h-[80vh]">
+      <button class="absolute top-4 left-4 text-2xl text-darkbrown hover:text-oldgold">؟</button>
+      <button onclick="closeModal('modal3')" class="absolute top-4 right-4 text-2xl text-darkbrown hover:text-oldgold">×</button>
+
+      <div class="flex flex-col items-center justify-center h-full gap-4 overflow-y-auto">
+        <h2 class="text-2xl font-bold text-darkbrown">عنوان سوال قفل شده</h2>
+        <img src="imgs/question-image3.png" alt="عکس سوال" class="w-full max-h-40 object-contain" />
+        <p class="text-center text-darkbrown">متن سوال با عکس.</p>
+        <div class="w-full flex flex-col gap-2">
+          <button class="w-full bg-parchment border border-oldgold/50 py-3 rounded-lg text-darkbrown hover:bg-oldgold/20">گزینه ۱</button>
+          <button class="w-full bg-parchment border border-oldgold/50 py-3 rounded-lg text-darkbrown hover:bg-oldgold/20">گزینه ۲</button>
+          <button class="w-full bg-parchment border border-oldgold/50 py-3 rounded-lg text-darkbrown hover:bg-oldgold/20">گزینه ۳</button>
+          <button class="w-full bg-parchment border border-oldgold/50 py-3 rounded-lg text-darkbrown hover:bg-oldgold/20">گزینه ۴</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- اسکریپت برای باز/بستن پاپ‌آپ -->
+  <script>
+
+ // لود پیشرفت از localStorage و نمایش در HUD
+document.addEventListener('DOMContentLoaded', () => {
+  // چک کن آیا کاربر قبلاً بازی رو شروع کرده
+  const sessionId = localStorage.getItem('session_id');
+  if (!sessionId) {
+    // اگر سشن نبود، برگرد به صفحه شروع
+    window.location.href = 'index.html';
+    return;
+  }
+
+  // بگیر پیشرفت ذخیره‌شده
+  const progress = JSON.parse(localStorage.getItem('progress') || '{}');
+
+  const arrowsCollected = progress.collected_arrows || 0;
+  const keysCollected = progress.collected_keys || 0;
+
+  // بروزرسانی HUD در صفحه کارت‌ها
+  const arrowsHud = document.getElementById('arrows-hud');
+  const keysHud = document.getElementById('keys-hud');
+
+  if (arrowsHud) {
+    arrowsHud.textContent = `➡️ ×${arrowsCollected}`;
+  }
+
+  if (keysHud) {
+    keysHud.textContent = `🔑 ×${keysCollected}`;
+  }
+
+  // اگر می‌خوای نام گالری هم نشون بده
+  const galleryName = document.getElementById('gallery-name');
+  if (galleryName) {
+    galleryName.textContent = `گالری ${ (progress.current_gallery || 0) + 1 }`;
+  }
+
+  console.log('HUD در صفحه کارت‌ها بروز شد:', arrowsCollected, keysCollected);
+});
+
+    function openModal(modalId) {
+      document.getElementById(modalId).classList.remove('hidden');
+      document.body.style.overflow = 'hidden'; // جلوگیری از اسکرول صفحه زیر
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.add('hidden');
+      document.body.style.overflow = 'auto'; // برگشت اسکرول
+    }
+  </script>
+
+</body>
+</html>
